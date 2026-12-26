@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#142b25">
+<title>REFACCIONES</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#f3f5f3;--card:#fff;--ink:#17231e;--muted:#66756d;--green:#173b2e;--accent:#c8f169;--line:#e2e8e3;--red:#b43b3b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--green);color:#fff;padding:22px 18px 18px;border-radius:0 0 22px 22px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;letter-spacing:1px}.logo{width:38px;height:38px;border-radius:12px;background:var(--accent);color:var(--green);display:grid;place-items:center;font-size:22px}
+header p{margin:6px 0 0;color:#d6e4dc;font-size:12px;letter-spacing:.7px}
+main{max-width:760px;margin:auto;padding:14px 14px 90px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:14px 0}
+.tab{border:0;border-radius:12px;padding:11px 4px;background:#e4eae5;color:#31453a;font-weight:700;font-size:12px}
+.tab.active{background:var(--green);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:14px}
+.stat,.panel,.item{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px}
+.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:21px;margin-top:4px}
+h2{font-size:18px;margin:8px 0 12px}.row{display:flex;gap:9px;align-items:center}.row>*{flex:1}
+button,.btn{border:0;border-radius:11px;background:var(--green);color:#fff;padding:12px 14px;font-weight:750;font-size:14px;cursor:pointer}
+button.secondary{background:#e8eee9;color:var(--green)}button.danger{background:#fff0f0;color:var(--red)}button:disabled{opacity:.45}
+input,select{width:100%;padding:12px;border:1px solid #d6dfd8;border-radius:10px;background:#fff;font:inherit;margin:5px 0 11px;color:var(--ink)}
+label{font-size:12px;color:var(--muted);font-weight:700}
+.item{margin:9px 0}.itemtop{display:flex;justify-content:space-between;gap:10px}.muted{color:var(--muted);font-size:12px}.price{font-weight:800}.pill{font-size:11px;background:#edf4e9;color:#315b37;padding:4px 8px;border-radius:20px}
+.actions{display:flex;gap:7px;margin-top:10px}.actions button{padding:8px 10px;font-size:12px}
+.hidden{display:none!important}.empty{text-align:center;padding:25px;color:var(--muted)}
+footer{position:fixed;bottom:0;left:0;right:0;text-align:center;padding:9px;background:#f3f5f3eF;color:var(--muted);font-size:11px}
+.notice{background:#f0f6e8;border:1px solid #dce9c8;padding:11px;border-radius:12px;font-size:12px;color:#3d5732;margin-bottom:12px}
+@media(min-width:600px){.stats{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">🏍</div> REFACCIONES</div><p>INVENTARIO · CLIENTES · VENTAS · GANANCIAS</p></header>
+<main>
+<div class="stats">
+ <div class="stat"><small>Productos</small><strong id="sProducts">0</strong></div>
+ <div class="stat"><small>Piezas disponibles</small><strong id="sPieces">0</strong></div>
+ <div class="stat"><small>Valor de compra</small><strong id="sValue">$0.00</strong></div>
+ <div class="stat"><small>Ganancia registrada</small><strong id="sProfit">$0.00</strong></div>
+</div>
+<div class="tabs">
+ <button class="tab active" data-tab="inventory">📦 Inventario</button>
+ <button class="tab" data-tab="customers">👤 Clientes</button>
+ <button class="tab" data-tab="sales">🧾 Ventas</button>
+ <button class="tab" data-tab="history">📈 Historial</button>
+</div>
+
+<section id="inventory">
+ <div class="row"><h2>Mis refacciones</h2><button id="addProductBtn">＋ Agregar</button></div>
+ <input id="productSearch" placeholder="Buscar refacción...">
+ <div id="productList"></div>
+ <div id="productForm" class="panel hidden">
+  <h2 id="productFormTitle">Nuevo producto</h2>
+  <label>Nombre</label><input id="pName" placeholder="Ej. Pastas de clutch">
+  <label>Categoría</label><select id="pCategory"><option>Motor</option><option>Clutch</option><option>Carrocería</option><option>Accesorios</option><option>Eléctrico</option><option>Frenos</option><option>Otros</option></select>
+  <div class="row"><div><label>Cantidad</label><input id="pQty" type="number" min="0" step="1" value="1"></div><div><label>Precio de compra ($)</label><input id="pCost" type="number" min="0" step=".01" placeholder="0.00"></div></div>
+  <label>Precio de venta ($)</label><input id="pSale" type="number" min="0" step=".01" placeholder="0.00">
+  <div class="actions"><button id="saveProduct">Guardar</button><button class="secondary" id="cancelProduct">Cancelar</button></div>
+ </div>
+</section>
+
+<section id="customers" class="hidden">
+ <div class="row"><h2>Clientes</h2><button id="addCustomerBtn">＋ Agregar</button></div>
+ <div id="customerForm" class="panel hidden">
+  <h2>Nuevo cliente</h2><label>Nombre</label><input id="cName" placeholder="Nombre del cliente">
+  <label>Teléfono (opcional)</label><input id="cPhone" type="tel" placeholder="Teléfono">
+  <div class="actions"><button id="saveCustomer">Guardar</button><button class="secondary" id="cancelCustomer">Cancelar</button></div>
+ </div>
+ <div id="customerList"></div>
+</section>
+
+<section id="sales" class="hidden">
+ <h2>Registrar venta de contado</h2>
+ <div class="panel">
+  <label>Cliente</label><select id="saleCustomer"></select>
+  <label>Refacción</label><select id="saleProduct"></select>
+  <div class="row"><div><label>Cantidad</label><input id="saleQty" type="number" min="1" step="1" value="1"></div><div><label>Precio por pieza ($)</label><input id="salePrice" type="number" min="0" step=".01"></div></div>
+  <div class="notice" id="saleInfo">Selecciona una refacción para ver su existencia y ganancia.</div>
+  <button id="saveSale" style="width:100%">Registrar venta</button>
+ </div>
+</section>
+
+<section id="history" class="hidden">
+ <h2>Historial de ventas</h2>
+ <div class="notice">Las ganancias se calculan usando el precio de compra guardado al registrar cada venta.</div>
+ <div id="historyList"></div>
+</section>
+</main>
+<footer>REFACCIONES · Los datos se guardan en este dispositivo.</footer>
+<script>
+const $=id=>document.getElementById(id), money=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(Number(n)||0);
+let db={products:[],customers:[],sales:[]}, editingId=null;
+try{db=JSON.parse(localStorage.getItem('refaccionesDB'))||db}catch(e){}
+function persist(){localStorage.setItem('refaccionesDB',JSON.stringify(db));render()}
+function showTab(tab){document.querySelectorAll('section').forEach(s=>s.classList.toggle('hidden',s.id!==tab));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));render()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function renderStats(){
+ $('sProducts').textContent=db.products.length;
+ $('sPieces').textContent=db.products.reduce((a,p)=>a+Number(p.qty),0);
+ $('sValue').textContent=money(db.products.reduce((a,p)=>a+p.qty*p.cost,0));
+ $('sProfit').textContent=money(db.sales.reduce((a,s)=>a+s.profit,0));
+}
+function renderProducts(){
+ const q=$('productSearch').value.toLowerCase();
+ const list=db.products.filter(p=>p.name.toLowerCase().includes(q)||p.category.toLowerCase().includes(q));
+ $('productList').innerHTML=list.length?list.map(p=>`<div class="item"><div class="itemtop"><div><b>${esc(p.name)}</b><div class="muted">${esc(p.category)} · ${p.qty} piezas</div></div><span class="pill">${money(p.sale-p.cost)} ganancia/pza.</span></div><div class="row" style="margin-top:10px"><div><div class="muted">Compra</div><b>${money(p.cost)}</b></div><div><div class="muted">Venta</div><b>${money(p.sale)}</b></div><div><div class="muted">Valor inventario</div><b>${money(p.cost*p.qty)}</b></div></div><div class="actions"><button class="secondary" onclick="editProduct('${p.id}')">Editar</button><button class="danger" onclick="deleteProduct('${p.id}')">Eliminar</button></div></div>`).join(''):'<div class="empty">No hay refacciones. Agrega tu primer producto.</div>';
+}
+function renderCustomers(){
+ $('customerList').innerHTML=db.customers.length?db.customers.map(c=>`<div class="item"><b>${esc(c.name)}</b><div class="muted">${esc(c.phone||'Sin teléfono')}</div><div class="muted">${db.sales.filter(s=>s.customerId===c.id).length} compras registradas</div><div class="actions"><button class="danger" onclick="deleteCustomer('${c.id}')">Eliminar</button></div></div>`).join(''):'<div class="empty">Todavía no hay clientes registrados.</div>';
+ $('saleCustomer').innerHTML='<option value="">Venta sin cliente</option>'+db.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+}
+function renderSaleProducts(){
+ $('saleProduct').innerHTML=db.products.map(p=>`<option value="${p.id}">${esc(p.name)} · ${p.qty} disponibles</option>`).join('');
+ updateSaleInfo();
+}
+function updateSaleInfo(){
+ const p=db.products.find(x=>x.id===$('saleProduct').value);
+ if(!p){$('salePrice').value='';$('saleInfo').textContent='Agrega primero una refacción al inventario.';$('saveSale').disabled=true;return}
+ $('salePrice').value=p.sale;
+ const q=Number($('saleQty').value)||0;
+ $('saleInfo').textContent=`Existencia: ${p.qty} · Ganancia estimada: ${money((Number($('salePrice').value)-p.cost)*q)} · Total: ${money(Number($('salePrice').value)*q)}`;
+ $('saveSale').disabled=p.qty<1;
+}
+function renderHistory(){
+ $('historyList').innerHTML=db.sales.length?[...db.sales].reverse().map(s=>`<div class="item"><div class="itemtop"><b>${esc(s.productName)}</b><span class="pill">${new Date(s.date).toLocaleDateString('es-MX')}</span></div><div class="muted">Cliente: ${esc(s.customerName)} · ${s.qty} pieza(s)</div><div class="row" style="margin-top:9px"><div><div class="muted">Total</div><b>${money(s.total)}</b></div><div><div class="muted">Ganancia</div><b style="color:#28733d">${money(s.profit)}</b></div></div></div>`).join(''):'<div class="empty">Aún no hay ventas registradas.</div>';
+}
+function render(){renderStats();renderProducts();renderCustomers();renderSaleProducts();renderHistory()}
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('productSearch').oninput=renderProducts;
+$('addProductBtn').onclick=()=>{editingId=null;$('productFormTitle').textContent='Nuevo producto';['pName','pCost','pSale'].forEach(id=>$(id).value='');$('pQty').value=1;$('productForm').classList.remove('hidden')};
+$('cancelProduct').onclick=()=>$('productForm').classList.add('hidden');
+$('saveProduct').onclick=()=>{
+ const name=$('pName').value.trim(),qty=Number($('pQty').value),cost=Number($('pCost').value),sale=Number($('pSale').value);
+ if(!name||!Number.isInteger(qty)||qty<0||$('pCost').value===''||$('pSale').value===''||cost<0||sale<0){alert('Revisa nombre, cantidad y precios.');return}
+ if(editingId){let p=db.products.find(x=>x.id===editingId);Object.assign(p,{name,category:$('pCategory').value,qty,cost,sale})}
+ else db.products.push({id:crypto.randomUUID(),name,category:$('pCategory').value,qty,cost,sale});
+ $('productForm').classList.add('hidden');persist()
+};
+window.editProduct=id=>{let p=db.products.find(x=>x.id===id);editingId=id;$('productFormTitle').textContent='Editar producto';$('pName').value=p.name;$('pCategory').value=p.category;$('pQty').value=p.qty;$('pCost').value=p.cost;$('pSale').value=p.sale;$('productForm').classList.remove('hidden');window.scrollTo(0,0)};
+window.deleteProduct=id=>{if(db.sales.some(s=>s.productId===id)){alert('No se puede eliminar: este producto ya tiene ventas en el historial. Puedes editarlo y dejar cantidad 0.');return}if(confirm('¿Eliminar esta refacción?')){db.products=db.products.filter(p=>p.id!==id);persist()}};
+$('addCustomerBtn').onclick=()=>$('customerForm').classList.remove('hidden');
+$('cancelCustomer').onclick=()=>$('customerForm').classList.add('hidden');
+$('saveCustomer').onclick=()=>{let name=$('cName').value.trim();if(!name){alert('Escribe el nombre del cliente.');return}db.customers.push({id:crypto.randomUUID(),name,phone:$('cPhone').value.trim()});$('cName').value='';$('cPhone').value='';$('customerForm').classList.add('hidden');persist()};
+window.deleteCustomer=id=>{if(db.sales.some(s=>s.customerId===id)){alert('Este cliente tiene compras en el historial y no se puede eliminar.');return}if(confirm('¿Eliminar cliente?')){db.customers=db.customers.filter(c=>c.id!==id);persist()}};
+$('saleProduct').onchange=updateSaleInfo;$('saleQty').oninput=updateSaleInfo;$('salePrice').oninput=updateSaleInfo;
+$('saveSale').onclick=()=>{
+ const p=db.products.find(x=>x.id===$('saleProduct').value),qty=Number($('saleQty').value),price=Number($('salePrice').value);
+ if(!p||!Number.isInteger(qty)||qty<1||qty>p.qty||!Number.isFinite(price)||price<0){alert('Revisa el producto, cantidad y precio.');return}
+ const c=db.customers.find(x=>x.id===$('saleCustomer').value);
+ db.sales.push({id:crypto.randomUUID(),productId:p.id,productName:p.name,customerId:c?.id||'',customerName:c?.name||'Venta sin cliente',qty,price,cost:p.cost,total:price*qty,profit:(price-p.cost)*qty,date:new Date().toISOString()});
+ p.qty-=qty;$('saleQty').value=1;persist();alert('¡Venta registrada! Se actualizó el inventario.')
+};
+render();
+</script>
+<script>if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js");</script></body></html>

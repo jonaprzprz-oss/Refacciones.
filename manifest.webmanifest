@@ -1,0 +1,9 @@
+{
+  "name": "REFACCIONES",
+  "short_name": "Refacciones",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f3f5f3",
+  "theme_color": "#142b25",
+  "description": "Control de inventario, clientes, ventas y ganancias de refacciones para moto."
+}
